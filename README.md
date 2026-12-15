@@ -117,3 +117,34 @@ python -m eval.run_eval --label "gemini <model id>"
 assessment questions to the running service and writes `results.csv` plus a
 review sheet. Its suggested outcomes are checked by hand. See
 `eval/PROVENANCE.md` for where each input came from.
+
+## Setup on macOS / Linux
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env    # then fill in LLM_API_KEY and LLM_MODEL
+python -m app           # serves on PORT (default 8000)
+```
+
+## Results
+
+Run on 2026-12-15 against the live `POST /ask` endpoint with Groq
+`openai/gpt-oss-120b` (`python -m eval.run_eval --label "groq openai/gpt-oss-120b"`).
+All 15 requests returned HTTP 200, each in 2.7 to 4.2 seconds, with no provider errors.
+
+Every answer and refusal was checked by hand against the policy text. One
+automatic outcome was changed after that review: the key-fact check marked Q11
+`partially_correct` because the answer text does not repeat the NGN 80,000
+figure. The cited quote states that limit and both conclusions (within the
+limit; line manager and Finance approval) are correct, so it is recorded as
+`correct` with a note. The automatic checks confirm facts and citations, not
+reasoning, which is why every row was reviewed manually.
+
+Per-question results are in `results.csv`, the review sheet in
+`eval/review.md`, and the raw API responses in `eval/run_log.json`.
+
+- Correct answers: 12
+- Correct refusals: 3
+- Failures: 0

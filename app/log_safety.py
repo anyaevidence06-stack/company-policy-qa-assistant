@@ -61,7 +61,7 @@ def install(logger: logging.Logger, secrets: tuple[str, ...] = ()) -> None:
             logger.removeFilter(f)
     logger.addFilter(RedactingFilter(secrets))
     # Library loggers can print request details at DEBUG; keep them quieter.
-    for name in ("openai", "httpx", "httpcore"):
+    for name in ("openai", "httpx", "httpx2", "httpcore"):
         logging.getLogger(name).setLevel(max(logging.WARNING, logging.getLogger(name).level))
 
 

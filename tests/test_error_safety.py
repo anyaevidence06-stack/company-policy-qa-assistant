@@ -195,3 +195,15 @@ def test_redact_covers_each_secret_shape():
     assert "AIza" not in redact(f"GET /v1/models?key={GOOGLE_STYLE}&alt=json")
     assert redact("https://host/v1?key=abc123def&alt=json") == "https://host/v1?[REDACTED]&alt=json"
     assert redact("nothing secret here: 20 working days") == "nothing secret here: 20 working days"
+
+
+def test_http_client_loggers_are_quietened():
+    """The SDK logs each request URL at INFO via httpx (or httpx2 in newer
+    SDK versions). install() raises them to WARNING."""
+    from app import log_safety
+
+    for name in ("openai", "httpx", "httpx2", "httpcore"):
+        logging.getLogger(name).setLevel(logging.NOTSET)
+    log_safety.install(logging.getLogger("policy_qa_test"), secrets=())
+    for name in ("openai", "httpx", "httpx2", "httpcore"):
+        assert logging.getLogger(name).level >= logging.WARNING

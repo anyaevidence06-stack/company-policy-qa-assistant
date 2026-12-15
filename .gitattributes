@@ -1,0 +1,7 @@
+# Normalise line endings for source files.
+* text=auto
+
+# Assessment inputs must stay byte-identical to the SHA-256 hashes recorded in
+# eval/PROVENANCE.md and the transfer manifest: never convert their line endings.
+policies/*.md -text
+eval/test_questions.csv -text

@@ -1,0 +1,23 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Embedding model cache (hybrid retriever)
+.cache/
+
+# Local diagnostics, backups and editor leftovers (never committed)
+diagnose_*.py
+*.backup
+*.bak
+*.orig
+*.log
+.idea/
+.vscode/

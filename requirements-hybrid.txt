@@ -1,0 +1,3 @@
+# Optional: only needed for RETRIEVER=hybrid (downloads ~130 MB on first start)
+-r requirements.txt
+fastembed

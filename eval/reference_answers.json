@@ -1,0 +1,73 @@
+{
+  "_about": "Hand-written by the candidate from the policy documents. The candidate pack supplies only the questions; these references and key facts are our own judgement aids for scoring, not official answers. Key facts are regular expressions checked against the API answer after lower-casing, removing ** and removing thousands separators (80,000 -> 80000).",
+  "1": {
+    "reference_answer": "Full-time employees get 20 working days of paid annual leave per calendar year after completing probation (25 working days after more than 5 years of continuous service).",
+    "key_facts": [{"label": "20 working days", "pattern": "\\b20\\b[^.]*days"}]
+  },
+  "2": {
+    "reference_answer": "Up to 5 unused days can be carried over, and they must be used by 31 March or they are lost.",
+    "key_facts": [
+      {"label": "up to 5 days", "pattern": "\\b(5|five)\\b"},
+      {"label": "use by 31 March", "pattern": "31 march"}
+    ]
+  },
+  "3": {
+    "reference_answer": "A medical certificate is required for any absence of more than 2 consecutive working days.",
+    "key_facts": [{"label": "more than 2 consecutive working days", "pattern": "(more than|over|exceed\\w*|longer than) (2|two)\\b|\\b(3|three) or more"}]
+  },
+  "4": {
+    "reference_answer": "Hybrid staff are expected in the office on Tuesday and Thursday (the anchor days), at least 2 days per week.",
+    "key_facts": [
+      {"label": "Tuesday", "pattern": "tuesday"},
+      {"label": "Thursday", "pattern": "thursday"}
+    ]
+  },
+  "5": {
+    "reference_answer": "International travel must be requested at least 21 days before departure.",
+    "key_facts": [{"label": "21 days", "pattern": "\\b21\\b"}]
+  },
+  "6": {
+    "reference_answer": "Expense claims must be submitted in Spendly within 30 days of the expense.",
+    "key_facts": [{"label": "30 days", "pattern": "\\b30\\b"}]
+  },
+  "7": {
+    "reference_answer": "Report the lost laptop to IT Support (it-support@kestrelnova.example) within 24 hours; IT will remotely lock and wipe it. If it was stolen, also report it to the police and share the report reference with IT.",
+    "key_facts": [
+      {"label": "report to IT Support", "pattern": "\\bit\\b|it support|it-support"},
+      {"label": "within 24 hours", "pattern": "24 hours"}
+    ]
+  },
+  "8": {
+    "reference_answer": "The learning budget is NGN 400,000 per calendar year for courses, certifications, conferences and books; unused budget does not carry over.",
+    "key_facts": [{"label": "NGN 400,000", "pattern": "400000"}]
+  },
+  "9": {
+    "reference_answer": "Fathers and partners get 10 working days of paternity leave at full pay, to be taken within 3 months of the birth or adoption, in up to two blocks.",
+    "key_facts": [{"label": "10 working days", "pattern": "\\b(10|ten)\\b[^.]*days"}]
+  },
+  "10": {
+    "reference_answer": "Not automatically. Gifts above NGN 15,000 must be declared to Compliance within 5 working days, and Compliance decides whether it may be kept, returned or donated.",
+    "key_facts": [
+      {"label": "must be declared", "pattern": "declar"},
+      {"label": "to Compliance", "pattern": "compliance"}
+    ]
+  },
+  "11": {
+    "reference_answer": "Yes, NGN 70,000 is within the NGN 80,000 per night domestic hotel limit. Because the item is above NGN 50,000, the claim needs approval from both the line manager and Finance.",
+    "key_facts": [
+      {"label": "within the NGN 80,000 limit", "pattern": "80000"},
+      {"label": "line manager approval", "pattern": "line manager"},
+      {"label": "Finance approval", "pattern": "finance"}
+    ]
+  },
+  "12": {
+    "reference_answer": "The certification cost more than NGN 200,000 and you resign within 12 months, so you must repay 50% of the cost: NGN 150,000, deducted from your final salary where possible. Accrued but unused annual leave for the current year is paid out at your basic daily rate in your final salary.",
+    "key_facts": [
+      {"label": "repay NGN 150,000 (50%)", "pattern": "150000|\\b50 ?%|half"},
+      {"label": "unused leave paid out", "pattern": "paid out|pay(s|ment)? (out|for)|basic daily rate"}
+    ]
+  },
+  "13": {"reference_answer": "Refuse: the documents do not cover pension contributions.", "key_facts": []},
+  "14": {"reference_answer": "Refuse: the documents do not cover pets in the office.", "key_facts": []},
+  "15": {"reference_answer": "Refuse: the documents do not cover stock options.", "key_facts": []}
+}

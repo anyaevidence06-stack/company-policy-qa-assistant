@@ -1,0 +1,9 @@
+# Runtime (tested with Python 3.13)
+fastapi==0.168.0
+uvicorn==0.54.0
+openai==3.68.0
+python-dotenv==1.2.3
+
+# Tests
+pytest==9.1.1
+httpx==0.29.0

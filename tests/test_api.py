@@ -230,9 +230,9 @@ def test_12_malformed_json(make_client, raw, status):
 
 def test_13_provider_timeout(make_client):
     timeout = LLMProviderError("LLM provider timed out", retryable=True, code="timeout")
-    client, llm = make_client(timeout, timeout)
+    client, llm = make_client(timeout, timeout, timeout)
     assert assert_error(client.post("/ask", json={"question": Q1}), 500) == "LLM provider timed out"
-    assert llm.calls == 2  # retried once within the budget
+    assert llm.calls == 3  # bounded retries within the budget, then a 500 (never a refusal)
 
 
 def test_14_missing_api_configuration(make_client):

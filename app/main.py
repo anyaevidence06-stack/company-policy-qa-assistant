@@ -36,7 +36,7 @@ from app import log_safety
 from app.answer import LLMOutputError, answer_question
 from app.config import ANSWER_BUDGET_SECONDS, Settings, load_dotenv_file
 from app.corpus import load_corpus
-from app.llm import AnswerGenerationError, LLMClient, LLMConfigError, LLMProviderError, OpenAICompatibleClient
+from app.llm import AnswerGenerationError, LLMClient, LLMConfigError, LLMProviderError, OpenAICompatibleClient, RetryPolicy
 from app.retrieval import build_retriever
 from app.validation.citations import CitationError, build_final_answer
 
@@ -130,6 +130,8 @@ def describe_failure(exc: BaseException) -> str:
     parts = [type(exc).__name__]
     if getattr(exc, "code", None):
         parts.append(f"code={exc.code}")
+    if isinstance(getattr(exc, "attempts", None), int):
+        parts.append(f"attempts={exc.attempts}")
     cause = exc.__cause__
     if cause is not None:
         status = getattr(cause, "status_code", None)
@@ -212,6 +214,7 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
             return error_response(500, "LLM provider is not configured")
 
         per_call = state.settings.llm.timeout_seconds if state.settings.llm else 25.0
+        retry_policy = RetryPolicy(max_attempts=state.settings.llm.max_attempts) if state.settings.llm else RetryPolicy()
 
         def run():
             result = answer_question(
@@ -222,6 +225,7 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
                 max_docs=state.settings.max_docs,
                 budget_seconds=ANSWER_BUDGET_SECONDS,
                 per_call_timeout=per_call,
+                retry_policy=retry_policy,
             )
             return result, build_final_answer(result, state.corpus)
 
@@ -231,7 +235,7 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
             if isinstance(exc, LLMProviderError):
                 # Provider error text can contain account names, URLs, request
                 # IDs or echoed keys: log only the structured description.
-                logger.error("POST /ask failed [%s]", describe_failure(exc))
+                logger.error("POST /ask failed after %.1fs [%s]", time.monotonic() - started, describe_failure(exc))
             elif isinstance(exc, LLMOutputError):
                 # Problems can quote the model's reply; log them without that text.
                 logger.error("POST /ask failed [%s]: %s", describe_failure(exc), "; ".join(problem_categories(exc.problems)))

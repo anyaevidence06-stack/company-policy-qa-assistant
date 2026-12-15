@@ -11,7 +11,8 @@ them; ``POST /ask`` then returns a 500 configuration error.
     MAX_DOCS              documents shown to the model per question, default 4
     EMBEDDING_CACHE_DIR   where the hybrid model is cached, default <project>/.cache/fastembed
     LOG_LEVEL             default INFO
-    LLM_API_KEY, LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_SECONDS, LLM_JSON_MODE
+    LLM_API_KEY, LLM_MODEL, LLM_BASE_URL, LLM_TIMEOUT_SECONDS, LLM_JSON_MODE,
+    LLM_MAX_ATTEMPTS
                           see app/llm.py
 """
 

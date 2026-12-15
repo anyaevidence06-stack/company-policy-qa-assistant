@@ -282,9 +282,12 @@ def test_10_timeout_is_retried_once(corpus, retriever):
 
 
 def test_10b_repeated_timeout_raises_provider_error(corpus, retriever):
-    llm = ScriptedLLM(LLMProviderError("timed out", retryable=True), LLMProviderError("timed out", retryable=True))
-    with pytest.raises(LLMProviderError):
+    timeouts = [LLMProviderError("timed out", retryable=True, code="timeout") for _ in range(3)]
+    llm = ScriptedLLM(*timeouts)
+    with pytest.raises(LLMProviderError) as info:
         ask(Q1, corpus, retriever, llm)
+    assert info.value.code == "timeout" and info.value.attempts == 3
+    assert len(llm.calls) == 3  # default policy: 3 provider calls, then give up
 
 
 def test_10c_auth_error_is_not_retried(corpus, retriever):

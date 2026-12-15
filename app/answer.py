@@ -27,12 +27,16 @@ Two kinds of outcome, kept strictly apart:
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from dataclasses import dataclass, field
 
 from app.corpus import Corpus, Document, EvidenceUnit
-from app.llm import AnswerGenerationError, LLMClient, LLMProviderError
+from app.llm import AnswerGenerationError, LLMClient, LLMProviderError, RetryPolicy, complete_with_retry
+
+# Child of the service logger, so the service's secret-redacting filter applies.
+logger = logging.getLogger("policy_qa")
 from app.retrieval import Retriever, expand_to_documents
 
 # ---------------------------------------------------------------------------
@@ -62,7 +66,7 @@ class AnswerResult:
     uncovered_parts: tuple[str, ...] = ()  # parts of a question the documents do not cover
     context_doc_ids: tuple[str, ...] = ()  # documents shown to the model (for evaluation notes)
     warnings: tuple[str, ...] = ()  # e.g. claims dropped by validation
-    attempts: int = 1
+    attempts: int = 1  # provider calls made, including transient-failure retries
     # Every evidence ID that was in the model's context. Stage 4 re-checks
     # citations against this instead of trusting Stage 3's validation.
     supplied_evidence_ids: tuple[str, ...] = ()
@@ -339,13 +343,19 @@ def generate_answer(
     max_attempts: int = 2,
     budget_seconds: float = 50.0,
     per_call_timeout: float = 25.0,
+    retry_policy: RetryPolicy | None = None,
+    sleep=None,
 ) -> AnswerResult:
     """Ask the model, validate, retry once with feedback, and decide.
 
-    Retry policy (at most ``max_attempts`` model calls, within ``budget_seconds``):
-      * retryable provider error  -> same prompt again
-      * any validation problem    -> prompt again with the problems listed
-    On the last attempt:
+    Two independent retry loops, both inside ``budget_seconds``:
+      * transient provider error (503, 429, timeout, connection) -> same prompt
+        again, bounded by ``retry_policy`` (see app.llm.complete_with_retry).
+        These do not use up a model turn.
+      * validation problem -> a new model turn with the problems listed, at most
+        ``max_attempts`` turns.
+    Permanent provider errors (auth, 404, 400) are raised at once.
+    On the last turn:
       * provider error or unusable reply           -> raise (technical failure)
       * some claims invalid, at least one is valid -> keep the valid ones, record
         a warning for each dropped claim
@@ -358,24 +368,40 @@ def generate_answer(
     context, allowed = build_context(documents)
     context_ids = tuple(d.doc_id for d in documents)
     supplied = tuple(allowed)
-    started = time.monotonic()
+    policy = retry_policy or RetryPolicy()
+    deadline = time.monotonic() + budget_seconds
     feedback: list[str] | None = None
+    attempt = 0  # provider calls so far, across all turns
 
-    for attempt in range(1, max_attempts + 1):
-        last = attempt == max_attempts
-        remaining = budget_seconds - (time.monotonic() - started)
-        if remaining < 3:
-            raise LLMProviderError("Time budget exhausted before the model could answer", retryable=False, code="budget_exhausted")
+    def log_retry(exc: LLMProviderError, n: int, delay: float) -> None:
+        cause = exc.__cause__
+        status = getattr(cause, "status_code", None)
+        logger.warning(
+            "LLM call %d/%d failed [code=%s%s], retrying in %.1fs",
+            n,
+            policy.max_attempts,
+            exc.code,
+            f" status={status}" if status else "",
+            delay,
+        )
+
+    for turn in range(1, max_attempts + 1):
+        last = turn == max_attempts
         try:
-            raw = client.complete(
+            raw, calls = complete_with_retry(
+                client,
                 SYSTEM_PROMPT,
                 build_user_message(question, context, feedback),
-                timeout=min(per_call_timeout, remaining - 1),
+                deadline=deadline,
+                per_call_timeout=per_call_timeout,
+                policy=policy,
+                on_retry=log_retry,
+                sleep=sleep,
             )
         except LLMProviderError as exc:
-            if exc.retryable and not last:
-                continue
+            exc.attempts += attempt
             raise
+        attempt += calls
 
         checked = check_reply(raw, allowed, question, corpus)
 

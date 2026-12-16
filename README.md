@@ -1,8 +1,26 @@
 # Company Policy Q&A Assistant
 
+[![Tests](https://github.com/anyaevidence06-stack/company-policy-qa-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/anyaevidence06-stack/company-policy-qa-assistant/actions/workflows/tests.yml)
+
 A small FastAPI service that answers employee questions about company policies
 using only the supplied policy documents, with a citation for every claim. When
 the documents do not establish an answer it refuses instead of guessing.
+
+## At a glance
+
+| | |
+|---|---|
+| **Official evaluation** (15 questions, live) | 12 correct answers, 3 correct refusals, 0 failures |
+| **Automated tests** | 287, run by GitHub Actions on every push, no API key needed |
+| **Policy corpus** | 10 documents, 48 sections, 107 verified evidence units |
+| **Model** | Groq `openai/gpt-oss-120b`; any OpenAI-compatible provider works |
+
+**Key design decision:** the model never writes a citation. It only points to
+evidence IDs; the server builds every citation from those validated IDs and the
+original policy text.
+
+More detail: [results](#results) · [write-up](WRITEUP.md) (where it struggled,
+improvements, limitations) · [`results.csv`](results.csv)
 
 ## How it works
 

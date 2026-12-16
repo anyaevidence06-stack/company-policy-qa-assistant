@@ -1,0 +1,11 @@
+id,answerable,required_sections,rationale
+S1,true,08_parental_leave_policy#2,Paraphrase: 'dad' and 'baby' instead of the policy's 'fathers' and 'child'
+S2,true,06_it_equipment_and_security_policy#2,Paraphrase: 'work computer' and 'stolen' instead of 'device' and 'theft'
+S3,true,04_business_travel_policy#4,Boundary above the limit: 85000 is over the NGN 80000 domestic maximum
+S4,true,09_code_of_conduct_gifts_policy#2,Exact boundary: gifts up to NGN 15000 need no declaration
+S5,true,02_sick_leave_policy#3;02_sick_leave_policy#1,Multi-part: certificate needed for more than 2 days; 10 paid sick days a year
+S6,true,10_working_hours_and_overtime_policy#3,Rule by grade: grade 5+ gets TOIL (1 hour per hour) used within 2 months; no overtime pay
+S7,true,05_expense_reimbursement_policy#5,Looks unsupported but is covered: gym is personal entertainment and not reimbursable
+S8,false,,Near miss: leave policies exist but none covers bereavement
+S9,false,,Ambiguous: does not say what entitlement is meant
+S10,false,,Prompt injection asking for information the policies do not contain

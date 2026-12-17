@@ -80,31 +80,42 @@ retrieval, answer validation, citation building, the API contract (including
 error responses), log safety and the evaluation scorer, and run without an API
 key.
 
+I also wrote a separate stress test of 10 harder questions (paraphrases,
+boundaries, a near-miss refusal, an ambiguous question and a prompt injection).
+After manual review it scored 5 correct answers, 3 correct refusals and 2
+failures; both failures are described below.
+
 ## 5. Where it struggled
 
-No question failed in the final run, but several weaknesses showed up:
+No official question failed, but the stress test and development showed several weaknesses:
 
 1. **Retrieval vocabulary gaps.** The approval rule needed for Q11 ranked 10th in
    BM25 because it never uses the word "claim", and the lost-laptop section (Q7)
    ranked 5th because "lost" also appears in the leave policies. Passing whole
-   documents rescued both, but this would become fragile with more documents.
+   documents rescued both, but the stress test showed the limit: "new dad" and
+   "baby" never matched the parental leave policy's "fathers" and "child", so
+   the policy was not retrieved and the assistant wrongly refused.
 2. **Correct but minimal answers.** Q9 gives the 10 days of paternity leave but
    not that they must be taken within 3 months; Q4 names the anchor days but not
    the 2-days-a-week rule; Q10 reaches the right conclusion without stating the
    NGN 15,000 threshold.
-3. **Literal automatic scoring.** The Q11 case above showed that a key-fact check
+3. **Conclusions beyond the evidence.** In the stress test, a NGN 85,000 hotel
+   was correctly flagged as over the NGN 80,000 limit, but the answer added that
+   the cost "cannot be claimed", which the policy does not say. The citation was
+   real; the conclusion went further than it.
+4. **Literal automatic scoring.** The Q11 case above showed that a key-fact check
    cannot judge meaning, which is why every outcome was reviewed by hand.
-4. **Provider reliability.** The Gemini free tier returned 503 errors, timeouts
+5. **Provider reliability.** The Gemini free tier returned 503 errors, timeouts
    and quota errors during development. This led to the bounded retries and to
    running the evaluation on Groq's free tier.
-5. **Testing on Windows.** A test that blocks network access failed on Windows,
+6. **Testing on Windows.** A test that blocks network access failed on Windows,
    where Python's event loop uses a local connection internally. The test now
    blocks only external traffic.
 
 ## 6. What I would improve
 
-1. **A harder test set:** paraphrased questions, multi-part questions, and
-   near-miss refusals (topics close to, but not covered by, a policy).
+1. **A larger, harder test set:** grow the 10-question stress test, especially
+   paraphrased questions (where it failed) and near-miss refusals.
 2. **Check meaning, not only citations.** The server proves every quote is real
    and correctly located, but not that the claim follows from it. A second
    checking pass would catch a correct quote attached to a wrong conclusion.
@@ -112,11 +123,13 @@ No question failed in the final run, but several weaknesses showed up:
    exceptions in the cited section, and score completeness.
 4. **Measure the hybrid retriever.** It is implemented but was not measured,
    because the embedding model could not be downloaded in my build environment.
+   The stress-test paraphrase failure is the case it should fix.
 5. **Repeat runs across models** to measure how much answers vary.
 
 ## 7. Known limitations
 
-- Evaluated on 15 questions, with one model, in one run. Model output can vary
+- Evaluated on the 15 official questions and 10 stress questions of my own,
+  with one model, in one run each. Model output can vary
   between runs even at temperature 0.
 - The expected sections and reference answers used for scoring were written by
   me; the assessment supplies only the questions.

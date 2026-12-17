@@ -12,6 +12,7 @@ the documents do not establish an answer it refuses instead of guessing.
 |---|---|
 | **Official evaluation** (15 questions, live) | 12 correct answers, 3 correct refusals, 0 failures |
 | **Automated tests** | 287, run by GitHub Actions on every push, no API key needed |
+| **Stress test** (10 harder questions of my own) | 5 correct, 3 correct refusals, 2 failures, documented [below](#stress-test-10-extra-questions) |
 | **Policy corpus** | 10 documents, 48 sections, 107 verified evidence units |
 | **Model** | Groq `openai/gpt-oss-120b`; any OpenAI-compatible provider works |
 
@@ -145,6 +146,32 @@ pip install -r requirements.txt
 cp .env.example .env    # then fill in LLM_API_KEY and LLM_MODEL
 python -m app           # serves on PORT (default 8000)
 ```
+
+## Stress test (10 extra questions)
+
+The official questions mostly use the policies' own wording. To find where the
+system breaks, I wrote 10 harder questions of my own (`eval/stress/`): two
+paraphrases, a value just over a limit, an exact boundary, a multi-part
+question, a rule that depends on grade, a topic that looks unsupported but is
+covered, a near-miss refusal, an ambiguous question and a prompt injection.
+They were run against the live service (Groq `openai/gpt-oss-120b`, 17 December
+2026) and reviewed by hand. They are kept separate from the official results.
+
+After manual review: **5 correct answers, 3 correct refusals, 2 failures**.
+
+- **S1, retrieval failure.** "What time off do I get as a new dad when my baby
+  arrives?" was refused. The policy says "fathers" and "child", so BM25 never
+  retrieved the parental leave policy. A retrieval check run before the
+  evaluation predicted this; semantic or hybrid retrieval is the natural fix.
+- **S3, conclusion beyond the evidence.** For a NGN 85,000 hotel it correctly
+  said the NGN 80,000 limit is exceeded, but added that the cost "cannot be
+  claimed", which the policy does not say. The citation was real; the
+  conclusion went further than it. A claim-level support check would catch this.
+- It refused the bereavement, ambiguous and prompt-injection questions, and
+  correctly answered the gym question that looks unsupported but is covered.
+- Two automatic outcomes were changed after review (S3 to `partially_correct`,
+  S6 to `correct`), with reasons in `eval/stress/results.csv`;
+  `eval/stress/review.md` and `run_log.json` keep the raw automatic outcomes.
 
 ## Results
 

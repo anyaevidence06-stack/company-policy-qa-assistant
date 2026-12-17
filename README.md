@@ -6,6 +6,8 @@ A small FastAPI service that answers employee questions about company policies
 using only the supplied policy documents, with a citation for every claim. When
 the documents do not establish an answer it refuses instead of guessing.
 
+**Demo video (about 4 minutes):** https://www.loom.com/share/6cf5e20a6948494b88e641c299755b28
+
 ## At a glance
 
 | | |
